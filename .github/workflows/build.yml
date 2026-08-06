@@ -35,17 +35,17 @@ jobs:
       - name: Build focal device tarball
         run: |
           DEVICE="$(source deviceinfo && echo $deviceinfo_codename)"
-          mv out/device_${DEVICE}.tar.xz out/device_${DEVICE}_24.04-1.x.tar.xz
-          mv out/device_${DEVICE}.tar.build out/device_${DEVICE}_24.04-1.x.tar.build
+          mv out/device_${DEVICE}.tar.xz out/device_${DEVICE}_24.04-2.x.tar.xz
+          mv out/device_${DEVICE}.tar.build out/device_${DEVICE}_24.04-2.x.tar.build
           rm -f out/device_${DEVICE}_usrmerge.tar.*
           find workdir/tmp/system -not -path "*/lib/modules/*" -type f -delete
           find workdir/tmp/system -empty -type d -delete
-          sed -i 's/deviceinfo_ubuntu_touch_release="24.04-1.x"/deviceinfo_ubuntu_touch_release="focal"/' deviceinfo
+          sed -i 's/deviceinfo_ubuntu_touch_release="24.04-2.x"/deviceinfo_ubuntu_touch_release="focal"/' deviceinfo
           ./build/build-tarball-mainline.sh "${DEVICE}" out workdir/tmp usrmerge
           mv out/device_${DEVICE}.tar.xz out/device_${DEVICE}_focal.tar.xz
           mv out/device_${DEVICE}.tar.build out/device_${DEVICE}_focal.tar.build
-          sed -i 's/deviceinfo_ubuntu_touch_release="focal"/deviceinfo_ubuntu_touch_release="24.04-1.x"/' deviceinfo
-          ln -s device_${DEVICE}_24.04-1.x.tar.xz out/device_${DEVICE}.tar.xz
+          sed -i 's/deviceinfo_ubuntu_touch_release="focal"/deviceinfo_ubuntu_touch_release="24.04-2.x"/' deviceinfo
+          ln -s device_${DEVICE}_24.04-2.x.tar.xz out/device_${DEVICE}.tar.xz
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -71,7 +71,7 @@ jobs:
       - name: Prepare flashable
         run: |
           DEVICE="$(source deviceinfo && echo $deviceinfo_codename)"
-          ./build/fetch-and-prepare-latest-ota.sh "utnext/arm64/android9plus/daily" "$DEVICE" ota
+          ./build/fetch-and-prepare-latest-ota.sh "24.04-2.x/arm64/android9plus/daily" "$DEVICE" ota
           mkdir -p out_flashable
           ./build/system-image-from-ota.sh ota/ubuntu_command out_flashable
       - name: Upload flashable artifacts
@@ -99,7 +99,7 @@ jobs:
       - name: Prepare devel flashable
         run: |
           DEVICE="$(source deviceinfo && echo $deviceinfo_codename)"
-          ln -sf device_${DEVICE}_24.04-1.x.tar.xz out/device_${DEVICE}.tar.xz
+          ln -sf device_${DEVICE}_24.04-2.x.tar.xz out/device_${DEVICE}.tar.xz
           ./build/prepare-fake-ota.sh out/device_${DEVICE}.tar.xz ota
           mkdir -p out_devel
           # Patch system-image-from-ota.sh: rm -f removed can fail with Permission denied
@@ -148,7 +148,7 @@ jobs:
         run: |
           DEVICE="$(source deviceinfo && echo $deviceinfo_codename)"
           ln -sf device_${DEVICE}_focal.tar.xz out/device_${DEVICE}.tar.xz
-          sed -i 's/deviceinfo_ubuntu_touch_release="24.04-1.x"/deviceinfo_ubuntu_touch_release="focal"/' deviceinfo
+          sed -i 's/deviceinfo_ubuntu_touch_release="24.04-2.x"/deviceinfo_ubuntu_touch_release="focal"/' deviceinfo
           ./build/prepare-fake-ota.sh out/device_${DEVICE}.tar.xz ota
           mkdir -p out_focal
           sed -i 's/rm -f removed/rm -f removed 2>\/dev\/null || true/g' build/system-image-from-ota.sh
@@ -158,7 +158,7 @@ jobs:
           ./scripts/make-recovery-flashable-zip.sh out_focal
           zstd -15 -T0 out_focal/ubuntu.img
           rm -f out_focal/ubuntu.img
-          sed -i 's/deviceinfo_ubuntu_touch_release="focal"/deviceinfo_ubuntu_touch_release="24.04-1.x"/' deviceinfo
+          sed -i 's/deviceinfo_ubuntu_touch_release="focal"/deviceinfo_ubuntu_touch_release="24.04-2.x"/' deviceinfo
       - name: Build fastboot flashable zip (focal)
         run: |
           chmod +x scripts/make-fastboot-flashable-zip.sh
