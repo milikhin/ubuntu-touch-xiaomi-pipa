@@ -6,5 +6,3 @@ halium-generic-adaptation-build-tools/
 *.gz
 !dtbo.img
 !overlay/system/android-rootfs.img
-overlay/system/var/lib/lxc/android/vendor.img
-overlay/system/var/lib/lxc/android/odm.img

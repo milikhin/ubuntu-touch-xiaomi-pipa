@@ -1,6 +1,6 @@
 # Ubuntu Touch for Xiaomi Pad 6 (pipa)
 
-Ubuntu Touch port for the Xiaomi Pad 6 (codename: pipa) based on **Halium 13**.
+Ubuntu Touch port for the Xiaomi Pad 6 (codename: pipa) based on **Halium 11**.
 
 ## Status
 
@@ -10,15 +10,15 @@ Ubuntu Touch port for the Xiaomi Pad 6 (codename: pipa) based on **Halium 13**.
 | Display      | Working |
 | Touch        | Working |
 | WiFi         | Working |
-| Bluetooth    | Working |
+| Bluetooth    | Finds devices (pairing not yet tested on Halium 11) |
 | Audio        | Working (droid HAL) |
-| Camera       | Working (AAL+; photo quality below stock MIUI) |
+| Camera       | Worked on Halium 13, not yet retested on Halium 11 |
 | OpenStore    | Working |
-| Torch        | Working |
+| Torch        | Worked on Halium 13, not yet retested on Halium 11 |
 | Battery      | Working |
 | Sensors      | Working |
 
-Tested on UT 24.04-2.x (Halium 13) with kernel from [linux-android-xiaomi-pipa](https://github.com/aymanrgab/linux-android-xiaomi-pipa) (`droidian` branch).
+Tested on UT 24.04-2.x (Halium 11) with kernel from [linux-android-xiaomi-pipa](https://github.com/aymanrgab/linux-android-xiaomi-pipa) (`droidian` branch).
 
 ## Device overlay
 
@@ -41,9 +41,16 @@ Files in `overlay/system/` are merged into the system image during build:
 | Power | `repowerd.service.d/after-sensorfwd.conf` | Start after sensorfwd so autobrightness finds the light sensor |
 | Power | `repowerd/device-configs/config-pipa.xml` | Brightness limits and autobrightness curve |
 | USB | `usb-moded` cleanup + device VID/PID | Gadget cleanup on disconnect |
-| Android HAL | `gbinder.conf` | ApiLevel=33 |
-| Android HAL | `halium-overlay/vendor/` | mi_thermald disable, vendor audio HAL |
+| Android HAL | `gbinder.conf` | ApiLevel=30 |
+| Android HAL | `halium-overlay/system/etc/ueventd.rc` | Halium 11 rules plus those from HyperOS, which Halium 11 does not find by itself |
+| Android HAL | `halium-overlay/vendor/bin/vndservicemanager` | HyperOS binary without two SELinux checks (SELinux is off on UT), made with [patch-vndservicemanager.py](scripts/patch-vndservicemanager.py) |
+| Android HAL | `halium-overlay/vendor/firmware/wlan/qca_cld/` | Links to the WiFi config and MAC address, where the kernel driver looks for them |
+| Android HAL | `halium-overlay/vendor/etc/init/` | Turns off mi_thermald, the HyperOS USB setup (crashes the kernel together with usb-moded) and a Bluetooth factory test (blocks bluebinder) |
 | Systemd | `faster_stop_timeout.conf` | 10s stop timeout |
+
+The Android `vendor` and `odm` files are not part of the image: Ubuntu Touch uses the partitions
+of the HyperOS version installed on the tablet. The files in `halium-overlay/` were made for
+OS2.0.15.0 (`OS2.0.15.0.UMZRUXM`), other versions may need changes there.
 
 ## Known limitations
 
@@ -52,7 +59,8 @@ Files in `overlay/system/` are merged into the system image during build:
 
 ## Prerequisites
 
-- Xiaomi Pad 6 with unlocked bootloader and HyperOS installed (tested with OS2.0.15.0, Android 14)
+- Xiaomi Pad 6 with unlocked bootloader and HyperOS OS2.0.15.0 installed (Android 14; other versions are
+  untested, and their `vendor` and `odm` partitions are used by Ubuntu Touch)
 - The full fastboot ROM for the installed HyperOS version: it contains the `vbmeta.img` used
   below and is the way back to HyperOS
 - ADB and fastboot tools
@@ -68,9 +76,6 @@ To build locally on Ubuntu 22.04, install the packages listed in
 ```bash
 git clone https://github.com/milikhin/ubuntu-touch-xiaomi-pipa
 cd ubuntu-touch-xiaomi-pipa
-
-# Android vendor.img and odm.img, needed in the overlay before building
-./scripts/fetch-android-partitions.sh
 
 # Kernel and device tarball: out/device_pipa.tar.xz
 ./build.sh
