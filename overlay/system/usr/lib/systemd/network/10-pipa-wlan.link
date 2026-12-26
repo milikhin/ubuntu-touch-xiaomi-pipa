@@ -1,0 +1,10 @@
+# All Wi-Fi interfaces belong to one PCI device, so with the default policy they compete
+# for the name wlp1s0 at boot. Keep the kernel names: NetworkManager uses wlan0 and
+# ignores the others by name (see NetworkManager/conf.d/90-pipa-wifi.conf).
+
+[Match]
+OriginalName=wlan* p2p* wifi-aware*
+
+[Link]
+NamePolicy=kernel
+MACAddressPolicy=persistent
