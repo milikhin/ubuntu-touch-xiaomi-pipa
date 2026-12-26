@@ -18,7 +18,7 @@ Ubuntu Touch port for the Xiaomi Pad 6 (codename: pipa) based on **Halium 13**.
 | Battery      | Working |
 | Sensors      | Working |
 
-Tested on UT 26.04 (Halium 13) with kernel from [linux-android-xiaomi-pipa](https://github.com/aymanrgab/linux-android-xiaomi-pipa) (`droidian` branch).
+Tested on UT 24.04-2.x (Halium 13) with kernel from [linux-android-xiaomi-pipa](https://github.com/aymanrgab/linux-android-xiaomi-pipa) (`droidian` branch).
 
 ## Device overlay
 
@@ -27,7 +27,6 @@ Files in `overlay/system/` are merged into the system image during build:
 | Area | Config | Notes |
 |------|--------|-------|
 | Display | `pipa-brightness-perm.service` | Backlight node ownership for slider |
-| Display | `pipa-unblank-display.service` | Unblank msm fb on boot |
 | Display | `devices/pipa.yaml` | Lomiri tablet config (2880×1800, landscape) |
 | Display | `ubuntu-touch-session.d/android.conf` | GridUnit 20, DPR 2.0 |
 | Audio | ALSA UCM2 `QUALCOMM-SM8250/` | 4-speaker Aqstic WCD938x routing |
@@ -38,15 +37,12 @@ Files in `overlay/system/` are merged into the system image during build:
 | WiFi | `pipa-nm-wifi-config.service` | Copy NM conf to `/run/` (rootfs `/etc` is ro) |
 | WiFi | `NetworkManager/conf.d/` | Timeouts, ignore duplicate cnss ifaces, stable autoconnect |
 | WiFi | `pipa-networking.service` + dispatcher | netd rule 220 / default route fix |
-| Bluetooth | `bluetooth/main.conf`, `input.conf` | Experimental mode, LE HID |
+| Bluetooth | `bluetooth/input.conf` | Allow non-bonded HID devices |
 | Bluetooth | `bluebinder.service.d/timeout.conf` | Reduce start timeout 120s→10s |
-| Camera | `libexiv2.so.0.27.6` | Camera app QML plugin needs exiv2 0.27 SONAME |
-| Camera | `pipa-fix-camera-apparmor.service` | Hybris ashmem/GPU rules for confined capture |
 | Camera | Stock HAL (no CamX overrides) | CamX tuning breaks AAL+ preview on Halium |
-| Apps | `pipa-click-lib-compat.service` | OpenStore: `libsnapd-qt.so.1` compat |
 | Torch | `pipa-flashlight-trigger.service` | torch0_trigger sysfs permissions |
 | Input | `udev/rules.d/70-pipa.rules` | Qualcomm SM8250 device permissions |
-| Power | `default/repowerd` | Sysfs backlight, disable booster |
+| Power | `repowerd.service.d/after-sensorfwd.conf` | Start after sensorfwd so autobrightness finds the light sensor |
 | USB | `usb-moded` cleanup + device VID/PID | Gadget cleanup on disconnect |
 | Android HAL | `gbinder.conf` | ApiLevel=33 |
 | Android HAL | `halium-overlay/vendor/` | mi_thermald disable, vendor audio HAL |
@@ -55,7 +51,6 @@ Files in `overlay/system/` are merged into the system image during build:
 ## Known limitations
 
 - **Camera quality** is functional but does not match MIUI (no Xiaomi AI/ISP stack on UT).
-- **Preinstalled clicks** (camera, OpenStore) were built against older library SONAMEs; the overlay ships compat libraries/symlinks until UBports rebases the apps.
 - **Kernel** includes a netd route fix (`0.0.0.0` gateway rejection) for WiFi on pipa.
 
 ## Prerequisites

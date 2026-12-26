@@ -213,9 +213,6 @@ KERNEL=="*binder", OWNER="root", GROUP="phablet", MODE="0660"
 ACTION=="add", KERNEL=="card0", SUBSYSTEM=="drm", OWNER="root", GROUP="graphics", MODE="0666"
 ACTION=="add", KERNEL=="renderD128", SUBSYSTEM=="drm", OWNER="root", GROUP="graphics", MODE="0666"
 
-# Input
-SUBSYSTEM=="input", KERNEL=="event*", GROUP="input", MODE="0660"
-
 # Backlight
 SUBSYSTEM=="backlight", KERNEL=="*", GROUP="video", MODE="0664"
 
