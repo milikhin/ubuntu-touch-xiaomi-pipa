@@ -43,7 +43,7 @@ Files in `overlay/system/` are merged into the system image during build:
 | Camera | `libexiv2.so.0.27.6` | Camera app QML plugin needs exiv2 0.27 SONAME |
 | Camera | `pipa-fix-camera-apparmor.service` | Hybris ashmem/GPU rules for confined capture |
 | Camera | Stock HAL (no CamX overrides) | CamX tuning breaks AAL+ preview on Halium |
-| Apps | `pipa-click-lib-compat.service` | OpenStore: `libxml2.so.2`, `libsnapd-qt.so.1` compat |
+| Apps | `pipa-click-lib-compat.service` | OpenStore: `libsnapd-qt.so.1` compat |
 | Torch | `pipa-flashlight-trigger.service` | torch0_trigger sysfs permissions |
 | Input | `udev/rules.d/70-pipa.rules` | Qualcomm SM8250 device permissions |
 | Power | `default/repowerd` | Sysfs backlight, disable booster |
