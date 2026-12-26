@@ -2,10 +2,10 @@ name: Build
 
 on:
   push:
-    branches: [ "main", "halium-13" ]
+    branches: [ "main", "halium-13", "halium-11" ]
     tags: [ "v*" ]
   pull_request:
-    branches: [ "main", "halium-13" ]
+    branches: [ "main", "halium-13", "halium-11" ]
   workflow_dispatch:
 
 env:

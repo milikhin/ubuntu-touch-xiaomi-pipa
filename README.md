@@ -67,14 +67,14 @@ OS2.0.15.0 (`OS2.0.15.0.UMZRUXM`), other versions may need changes there.
 
 ## Building
 
-GitHub Actions builds everything on push to `halium-13`. The flashable images are in the
+GitHub Actions builds everything on push to `halium-11`. The flashable images are in the
 `devel-flashable-output` artifact, inside `ubuntu-touch-pipa-fastboot-flashable.zip`.
 
 To build locally on Ubuntu 22.04, install the packages listed in
 [build.yml](.github/workflows/build.yml), then:
 
 ```bash
-git clone https://github.com/milikhin/ubuntu-touch-xiaomi-pipa
+git clone -b halium-11 https://github.com/milikhin/ubuntu-touch-xiaomi-pipa
 cd ubuntu-touch-xiaomi-pipa
 
 # Kernel and device tarball: out/device_pipa.tar.xz
