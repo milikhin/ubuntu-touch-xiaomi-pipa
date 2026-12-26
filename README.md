@@ -12,13 +12,13 @@ Ubuntu Touch port for the Xiaomi Pad 6 (codename: pipa) based on **Halium 11**.
 | WiFi         | Working |
 | Bluetooth    | Finds devices (pairing not yet tested on Halium 11) |
 | Audio        | Working (droid HAL) |
-| Camera       | Worked on Halium 13, not yet retested on Halium 11 |
+| Camera       | Working, including video (AAL+; photo quality below stock MIUI) |
 | OpenStore    | Working |
-| Torch        | Worked on Halium 13, not yet retested on Halium 11 |
+| Torch        | Working |
 | Battery      | Working |
 | Sensors      | Working |
 
-Tested on UT 24.04-2.x (Halium 11) with kernel from [linux-android-xiaomi-pipa](https://github.com/aymanrgab/linux-android-xiaomi-pipa) (`droidian` branch).
+Tested on UT 24.04-2.x (Halium 11) with kernel from [linux-android-xiaomi-pipa](https://github.com/milikhin/linux-android-xiaomi-pipa) (`halium-11` branch).
 
 ## Device overlay
 
@@ -130,7 +130,9 @@ UBports has no update channel for this device, so System Settings will not offer
 
 ## Resources
 
-- **Kernel source**: [linux-android-xiaomi-pipa](https://github.com/aymanrgab/linux-android-xiaomi-pipa) (branch: `droidian`)
+- **Kernel source**: [linux-android-xiaomi-pipa](https://github.com/milikhin/linux-android-xiaomi-pipa) (branch: `halium-11`), a fork of
+  [aymanrgab/linux-android-xiaomi-pipa](https://github.com/aymanrgab/linux-android-xiaomi-pipa) (branch: `droidian`) with an
+  AppArmor fix: without it `media-hub` crashes, and so does the camera app
 - **Droidian port** (base for configs): [adaptation-droidian-pipa](https://github.com/aymanrgab/adaptation-droidian-pipa)
 - **Reference ports**: [google-eos](https://gitlab.com/ubports/porting/community-ports/android13/google-eos/google-eos), [oneplus-salami](https://gitlab.com/ubports/porting/community-ports/android13/oneplus-11/oneplus-salami)
 - **Device**: Xiaomi Pad 6 (pipa) — SM8250 (Snapdragon 870), 11" 2880×1800 144Hz, 6/8GB RAM

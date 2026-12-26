@@ -11,8 +11,8 @@ deviceinfo_ubuntu_touch_release="24.04-2.x"
 
 deviceinfo_halium_version="11"
 
-deviceinfo_kernel_source="https://github.com/aymanrgab/linux-android-xiaomi-pipa"
-deviceinfo_kernel_source_branch="droidian"
+deviceinfo_kernel_source="https://github.com/milikhin/linux-android-xiaomi-pipa"
+deviceinfo_kernel_source_branch="halium-11"
 deviceinfo_kernel_defconfig="vendor/pipa_defconfig"
 deviceinfo_kernel_clang_compile="true"
 
