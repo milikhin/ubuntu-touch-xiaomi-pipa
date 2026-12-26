@@ -1,4 +1,4 @@
-# Ubuntu Touch udev rules for Xiaomi Pad 6 (pipa)
+overlay/system/usr/lib/systemd/network/# Ubuntu Touch udev rules for Xiaomi Pad 6 (pipa)
 # Based on Android 11 (API 30) device permissions
 
 # Genlock
@@ -236,3 +236,8 @@ KERNEL=="uhid", GROUP="root", MODE="0666"
 
 # Vibrator (generic)
 SUBSYSTEM=="leds", KERNEL=="vibrator*", GROUP="input", MODE="0660"
+
+# These two devices report a tablet mode switch that stays off even with the keyboard
+# cover removed. maliit-server (running as phablet) takes that for an open hardware
+# keyboard and never shows the on-screen one, so keep them out of the android_input group.
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="gpio-keys|xiaomi keyboard WakeUp", GROUP="input", MODE="0660"
