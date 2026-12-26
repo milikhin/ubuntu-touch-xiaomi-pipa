@@ -1,4 +1,4 @@
-overlay/system/usr/lib/systemd/network/# Ubuntu Touch udev rules for Xiaomi Pad 6 (pipa)
+# Ubuntu Touch udev rules for Xiaomi Pad 6 (pipa)
 # Based on Android 11 (API 30) device permissions
 
 # Genlock
@@ -230,9 +230,6 @@ SUBSYSTEM=="sound", KERNEL=="timer", GROUP="audio", MODE="0660"
 
 # Power supply (generic)
 SUBSYSTEM=="power_supply", GROUP="power", MODE="0664"
-
-# UHID (Bluetooth HID userspace)
-KERNEL=="uhid", GROUP="root", MODE="0666"
 
 # Vibrator (generic)
 SUBSYSTEM=="leds", KERNEL=="vibrator*", GROUP="input", MODE="0660"

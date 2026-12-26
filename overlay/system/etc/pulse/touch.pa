@@ -58,11 +58,6 @@ load-module module-trust-store
 load-module module-udev-detect
 .endif
 
-### pipa: speaker/mic via module-droid-card-30 (sink_format=s24le set in pipa-droid-audio.conf).
-### Fallback ALSA UCM disabled while droid HAL path is active.
-#load-module module-alsa-card device_id=0 use_ucm=1 tsched=0
-#set-default-sink alsa_output.0.HiFi__Speaker__sink
-
 ### Automatically connect sink and source if JACK server is present
 .ifexists module-jackdbus-detect.so
 .nofail

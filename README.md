@@ -11,7 +11,7 @@ Ubuntu Touch port for the Xiaomi Pad 6 (codename: pipa) based on **Halium 13**.
 | Touch        | Working |
 | WiFi         | Working |
 | Bluetooth    | Working |
-| Audio        | Working (4-speaker ALSA/UCM + droid HAL) |
+| Audio        | Working (droid HAL) |
 | Camera       | Working (AAL+; photo quality below stock MIUI) |
 | OpenStore    | Working |
 | Torch        | Working |
@@ -26,23 +26,20 @@ Files in `overlay/system/` are merged into the system image during build:
 
 | Area | Config | Notes |
 |------|--------|-------|
-| Display | `pipa-brightness-perm.service` | Backlight node ownership for slider |
 | Display | `devices/pipa.yaml` | Lomiri tablet config (2880×1800, landscape) |
 | Display | `ubuntu-touch-session.d/android.conf` | GridUnit 20, DPR 2.0 |
-| Audio | ALSA UCM2 `QUALCOMM-SM8250/` | 4-speaker Aqstic WCD938x routing |
-| Audio | `etc/pulse/touch.pa` | PulseAudio 4-channel upmix for all speakers |
-| Audio | `pulse/droid_card_custom.pa` | Droid HAL card profile (s24le) |
+| Audio | `etc/pulse/touch.pa` | Stock config with the droid HIDL helper enabled |
 | Audio | `pipa-droid-audio.conf` | PulseAudio droid HAL env at session start |
 | WiFi | `pipa-boot-wlan.service` + `.path` | Power on cnss via `/dev/wlan` at boot |
-| WiFi | `pipa-nm-wifi-config.service` | Copy NM conf to `/run/` (rootfs `/etc` is ro) |
-| WiFi | `NetworkManager/conf.d/` | Timeouts, ignore duplicate cnss ifaces, stable autoconnect |
-| WiFi | `pipa-networking.service` + dispatcher | netd rule 220 / default route fix |
-| Bluetooth | `bluetooth/input.conf` | Allow non-bonded HID devices |
+| WiFi | `NetworkManager/conf.d/` | DHCP timeout, ignore duplicate cnss ifaces |
+| WiFi | `systemd/network/10-pipa-wlan.link` | Keep kernel names (`wlan0`), so the duplicate cnss ifaces are really ignored |
+| WiFi | `dispatcher.d/90-pipa-networking` | Adds the routes that the kernel rejects from NetworkManager |
 | Bluetooth | `bluebinder.service.d/timeout.conf` | Reduce start timeout 120s→10s |
 | Camera | Stock HAL (no CamX overrides) | CamX tuning breaks AAL+ preview on Halium |
 | Torch | `pipa-flashlight-trigger.service` | torch0_trigger sysfs permissions |
 | Input | `udev/rules.d/70-pipa.rules` | Qualcomm SM8250 device permissions |
 | Power | `repowerd.service.d/after-sensorfwd.conf` | Start after sensorfwd so autobrightness finds the light sensor |
+| Power | `repowerd/device-configs/config-pipa.xml` | Brightness limits and autobrightness curve |
 | USB | `usb-moded` cleanup + device VID/PID | Gadget cleanup on disconnect |
 | Android HAL | `gbinder.conf` | ApiLevel=33 |
 | Android HAL | `halium-overlay/vendor/` | mi_thermald disable, vendor audio HAL |
@@ -51,83 +48,86 @@ Files in `overlay/system/` are merged into the system image during build:
 ## Known limitations
 
 - **Camera quality** is functional but does not match MIUI (no Xiaomi AI/ISP stack on UT).
-- **Kernel** includes a netd route fix (`0.0.0.0` gateway rejection) for WiFi on pipa.
+- **Kernel** rejects the routes NetworkManager adds (`0.0.0.0` gateway), so a dispatcher script adds them instead.
 
 ## Prerequisites
 
-- Xiaomi Pad 6 with unlocked bootloader
-- [Android 11 firmware](https://xiaomifirmwareupdater.com/firmware/pipa/) installed
+- Xiaomi Pad 6 with unlocked bootloader and HyperOS installed (tested with OS2.0.15.0, Android 14)
+- The full fastboot ROM for the installed HyperOS version: it contains the `vbmeta.img` used
+  below and is the way back to HyperOS
 - ADB and fastboot tools
-- Linux build environment (or use GitLab CI)
 
-## Building locally
+## Building
+
+GitHub Actions builds everything on push to `halium-13`. The flashable images are in the
+`devel-flashable-output` artifact, inside `ubuntu-touch-pipa-fastboot-flashable.zip`.
+
+To build locally on Ubuntu 22.04, install the packages listed in
+[build.yml](.github/workflows/build.yml), then:
 
 ```bash
-# Install dependencies
-sudo apt install bc bison build-essential ca-certificates cpio curl flex \
-  git kmod libssl-dev libtinfo5 python3 sudo unzip wget xz-utils img2simg jq
-
-# Clone this repo
-git clone https://gitlab.com/aymanrgab/ubuntu-touch-xiaomi-pipa
+git clone https://github.com/milikhin/ubuntu-touch-xiaomi-pipa
 cd ubuntu-touch-xiaomi-pipa
 
-# Build (CI downloads vendor/odm automatically; for local builds run the script first)
-./build.sh -b workdir
+# Android vendor.img and odm.img, needed in the overlay before building
+./scripts/fetch-android-partitions.sh
+
+# Kernel and device tarball: out/device_pipa.tar.xz
+./build.sh
+
+# Flashable images: out_devel/ubuntu-touch-pipa-fastboot-flashable.zip
+./build/prepare-fake-ota.sh out/device_pipa.tar.xz ota
+mkdir -p out_devel
+./build/system-image-from-ota.sh ota/ubuntu_command out_devel
+./scripts/make-fastboot-flashable-zip.sh out_devel
 ```
 
-Android `vendor.img` and `odm.img` are downloaded at **CI build time** only (into
-`overlay/system/var/lib/lxc/android/`). For a local build, run
-`./scripts/fetch-android-partitions.sh` yourself first.
-
-Artifacts will be in `out/`:
-- `boot.img` — Kernel + initramfs
-- `recovery.img` — UBports recovery
-- `system.img` — Halium GSI + device overlay
-- `dtbo.img` — Device Tree Blob Overlay
+Use the `boot.img` from inside the zip: the one next to it does not have the kernel parameter
+that points to the system partition.
 
 ## Installation
 
-> **WARNING**: This will replace your existing OS. Backup your data first.
+> **WARNING**: This erases the existing OS and all data on the tablet.
 
-### Flashing via fastboot
+Unzip `ubuntu-touch-pipa-fastboot-flashable.zip` and run these commands from its folder one at a
+time. Stop at any error.
 
 ```bash
-# Reboot to bootloader
-adb reboot bootloader
+# system goes first: fastbootd is part of the stock boot image that is replaced later
+adb reboot fastboot
+fastboot getvar is-userspace     # must say "yes"
+fastboot getvar current-slot     # must say "a"
 
-# Determine active slot
-fastboot getvar current-slot   # should print "a" or "b"
+# Makes room for the 6 GB system image
+fastboot delete-logical-partition product_a
+fastboot flash system_a system.img
 
-# Flash boot to opposite slot (e.g., if slot a is active)
-fastboot flash boot_b out/boot.img    # or boot_a if slot b is active
-fastboot flash dtbo_b out/dtbo.img    # or dtbo_a
-
-# Set active slot to the one we just flashed
-fastboot set_active b                 # or a
-
-# Flash system and recovery
-fastboot flash system out/system.img
-fastboot flash recovery out/recovery.img
-
-# Format data for first boot
-fastboot format userdata
-
-# Reboot
+fastboot reboot bootloader
+fastboot flash boot_a boot.img
+fastboot flash dtbo_a dtbo.img
+fastboot --disable-verity --disable-verification flash vbmeta_a /path/to/stock/vbmeta.img
+fastboot format:ext4 userdata
 fastboot reboot
 ```
+
+These steps were only tested with slot `a` active. There is no recovery partition on this device.
+
+To go back to HyperOS, run `flash_all.sh` from the fastboot ROM. Do not use `flash_all_lock.sh`,
+which also locks the bootloader.
 
 ### First boot
 
 First boot may take several minutes. After booting:
 1. Follow the on-device setup wizard
 2. Connect to WiFi (hidden networks: pin BSSID in NM settings for faster connect)
-3. Update via System Settings → Updates
+
+UBports has no update channel for this device, so System Settings will not offer updates. Flash a newer build instead.
 
 ## Resources
 
 - **Kernel source**: [linux-android-xiaomi-pipa](https://github.com/aymanrgab/linux-android-xiaomi-pipa) (branch: `droidian`)
 - **Droidian port** (base for configs): [adaptation-droidian-pipa](https://github.com/aymanrgab/adaptation-droidian-pipa)
-- **Reference ports**: [google-eos](https://gitlab.com/ubports/porting/community-ports/android13/google-eos), [oneplus-salami](https://gitlab.com/ubports/porting/community-ports/android13/oneplus-11)
+- **Reference ports**: [google-eos](https://gitlab.com/ubports/porting/community-ports/android13/google-eos/google-eos), [oneplus-salami](https://gitlab.com/ubports/porting/community-ports/android13/oneplus-11/oneplus-salami)
 - **Device**: Xiaomi Pad 6 (pipa) — SM8250 (Snapdragon 870), 11" 2880×1800 144Hz, 6/8GB RAM
 
 ## Credits
